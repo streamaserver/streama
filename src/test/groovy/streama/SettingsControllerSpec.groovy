@@ -25,7 +25,8 @@ class SettingsControllerSpec extends Specification {
       new Settings(settingsKey: 'Upload Directory', value: '/data/upload'),
       new Settings(settingsKey: 'Local Video Files', value: '/data/local'),
       new Settings(settingsKey: 'Let users download Videos', name: 'player_showDownloadButton', value: 'true', settingsType: 'boolean'),
-      new Settings(settingsKey: 'Amount of profiles users can create', name: 'profile-count', value: '5', settingsType: 'integer')
+      new Settings(settingsKey: 'Amount of profiles users can create', name: 'profile-count', value: '5', settingsType: 'integer'),
+      new Settings(settingsKey: 'Enable Music / Audio Streaming', name: 'music_enabled', value: 'true', settingsType: 'boolean')
     ]*.save(flush: true, failOnError: true)
   }
 
@@ -54,7 +55,7 @@ class SettingsControllerSpec extends Specification {
     !response.text.contains(TMDB_CANARY)
     !response.text.contains(OPENSUBTITLES_CANARY)
     !response.text.contains('/data/upload')
-    response.json*.name.containsAll(['player_showDownloadButton', 'profile-count'])
+    response.json*.name.containsAll(['player_showDownloadButton', 'profile-count', 'music_enabled'])
 
     where:
     who                                     | authorities

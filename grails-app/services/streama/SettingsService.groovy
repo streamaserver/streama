@@ -22,7 +22,8 @@ class SettingsService {
     'hide-mylist-button',
     'enable-random-episode-button',
     'footer-content',
-    'profile-count'
+    'profile-count',
+    'music_enabled'
   ].asImmutable()
 
   /** Read by the content-manager file dialog. These settings have no name, only a key. */
