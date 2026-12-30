@@ -199,6 +199,7 @@ class FileController {
 
     java.io.File rawFile = new java.io.File(filePath)
     response.contentType = file.contentType
+    applyUploadedFileHeaders(file.contentType)
 
 
     if(fileService.allowedVideoFormats.contains(file.extension)){
@@ -227,6 +228,29 @@ class FileController {
       render ( file: rawFile.bytes, contentType: file.contentType)
     }
 
+  }
+
+  // Types a browser only ever shows as media or text. The content type of an upload is chosen by the client,
+  // so anything else (SVG, HTML, XML ...) could run script on the Streama origin when its URL is opened.
+  static final List<String> INLINE_TYPES = ['image/png', 'image/jpeg', 'image/pjpeg', 'image/gif', 'image/bmp',
+    'image/x-png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/webp', 'text/vtt', 'text/plain',
+    'application/x-subrip', 'application/octet-stream'].asImmutable()
+
+  static boolean isSafeToRenderInline(String contentType) {
+    String type = contentType?.split(';')?.first()?.trim()?.toLowerCase()
+    if (!type) {
+      return false
+    }
+    return type.startsWith('video/') || type.startsWith('audio/') || type in INLINE_TYPES
+  }
+
+  // Media elements ignore both headers, so posters, videos and subtitles keep working in the player.
+  private void applyUploadedFileHeaders(String contentType) {
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    if (!isSafeToRenderInline(contentType)) {
+      response.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+      response.setHeader('Content-Disposition', 'attachment')
+    }
   }
 
   def upload(){
