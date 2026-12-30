@@ -93,6 +93,7 @@ class UserController {
     }
 
     userInstance.properties = data
+    applyPassword(userInstance, data)
     userInstance.validate()
     if (userInstance.hasErrors()) {
       response.setStatus(NOT_ACCEPTABLE.value())
@@ -151,6 +152,7 @@ class UserController {
     }
 
     userInstance.properties = data
+    applyPassword(userInstance, data)
 
     userInstance.validate()
     if (userInstance.hasErrors()) {
@@ -167,6 +169,14 @@ class UserController {
     }
 
     respond userInstance, [status: CREATED]
+  }
+
+  // User.password is not bindable, so the password an admin types into the user dialog is applied here.
+  private static void applyPassword(User user, data) {
+    def password = data.opt('password')
+    if (password instanceof String && password) {
+      user.password = password
+    }
   }
 
   def current() {

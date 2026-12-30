@@ -35,11 +35,14 @@ class User {
 
 	static constraints = {
 		username blank: false, unique: true
-		password blank: false
+		// Credentials are never data-bound, every place that sets them does it explicitly. A user nested in a
+		// request body (for example on a profile or a viewing status) can then not change them.
+		password blank: false, bindable: false
+		uuid bindable: false
 		dateCreated nullable: true
 		lastUpdated nullable: true
-		passwordResetToken nullable: true
-		passwordResetExpiry nullable: true
+		passwordResetToken nullable: true, bindable: false
+		passwordResetExpiry nullable: true, bindable: false
 	}
 
 	static mapping = {

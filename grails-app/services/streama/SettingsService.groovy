@@ -62,7 +62,8 @@ class SettingsService {
       anonymous.enabled = true
       anonymous.deleted = false   /** If user has been previously mark as deleted, clear the field **/
     } else {  /** If the user not exists, or has been deleted, create it **/
-      anonymous = new User(username: 'anonymous', password: 'anonymous', fullName: 'Anonymous', enabled: true)
+      anonymous = new User(username: 'anonymous', fullName: 'Anonymous', enabled: true)
+      anonymous.password = 'anonymous'
     }
     anonymous.save failOnError: true
   }
