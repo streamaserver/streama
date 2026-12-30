@@ -33,7 +33,8 @@ class DefaultDataService {
 
     users.each{ userData ->
       if(!User.findByUsername(userData.username)){
-        def user = new User(username: userData.username, password: userData.password, enabled: userData.enabled)
+        def user = new User(username: userData.username, enabled: userData.enabled)
+        user.password = userData.password
         user.save flush: true, failOnError: true
 
         userData.roles?.each{ role ->

@@ -40,7 +40,8 @@ class ViewingStatusController {
       respond result, [status: CREATED]
     }
 
-    def show(ViewingStatus viewingStatusInstance){
+    def show() {
+        ViewingStatus viewingStatusInstance = ViewingStatus.get(params.long('id'))
         if (viewingStatusInstance == null) {
             render status: NOT_FOUND
             return
@@ -54,7 +55,8 @@ class ViewingStatusController {
 
 
     @Transactional
-    def delete(ViewingStatus viewingStatusInstance) {
+    def delete() {
+        ViewingStatus viewingStatusInstance = ViewingStatus.get(params.long('id'))
 
         if (viewingStatusInstance == null) {
             render status: NOT_FOUND
@@ -70,7 +72,8 @@ class ViewingStatusController {
     }
 
     @Transactional
-    def markCompleted(ViewingStatus viewingStatusInstance){
+    def markCompleted() {
+        ViewingStatus viewingStatusInstance = ViewingStatus.get(params.long('id'))
         if (viewingStatusInstance == null) {
             render status: NOT_FOUND
             return
@@ -84,6 +87,8 @@ class ViewingStatusController {
         respond viewingStatusInstance, [status: OK]
     }
 
+    // The actions load the instance themselves instead of taking it as a parameter: Grails would bind the
+    // request onto it, nested associations included, before the ownership check runs.
     private boolean isOwnedByCurrentUser(ViewingStatus viewingStatusInstance) {
         viewingStatusInstance.user?.id == springSecurityService.currentUser?.id
     }

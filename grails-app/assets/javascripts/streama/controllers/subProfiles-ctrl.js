@@ -55,7 +55,9 @@ angular.module('streama').controller('subProfilesCtrl',
         alertify.error("You must have at least ONE profile!");
         return;
       }
-      if($scope.profile.id === profileService.getCurrentProfile().id){
+      // No profile is selected yet when the user comes straight from "Who's watching?" to "Manage profiles".
+      var currentProfile = profileService.getCurrentProfile();
+      if(currentProfile && $scope.profile.id === currentProfile.id){
         alertify.error("You currently use this profile! Change profile first");
         return;
       }

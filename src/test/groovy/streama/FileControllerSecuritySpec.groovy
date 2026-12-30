@@ -98,6 +98,55 @@ class FileControllerSecuritySpec extends Specification {
     file.transcodedAudioPath == null
   }
 
+  private void serveFile(String contentType, String extension) {
+    def stored = new java.io.File(uploadDir, 'served' + extension)
+    stored.text = 'content'
+    def file = new File(sha256Hex: 'served', extension: extension, contentType: contentType, isPublic: true)
+      .save(flush: true, failOnError: true)
+    controller.uploadService = Stub(UploadService) {
+      getPath(_) >> stored.absolutePath
+    }
+    controller.fileService = Stub(FileService) {
+      getAllowedVideoFormats() >> ['.mp4']
+    }
+    params.id = file.id
+    controller.serve()
+  }
+
+  void "serve never lets an uploaded #contentType render as a page"() {
+    when:
+    serveFile(contentType, extension)
+
+    then:
+    response.getHeader('X-Content-Type-Options') == 'nosniff'
+    response.getHeader('Content-Security-Policy').contains('sandbox')
+    response.getHeader('Content-Disposition').startsWith('attachment')
+
+    where:
+    contentType                      | extension
+    'image/svg+xml'                  | '.svg'
+    'IMAGE/SVG+XML; charset=utf-8'   | '.svg'
+    'text/html'                      | '.html'
+    'application/xml'                | '.xml'
+    null                             | '.bin'
+  }
+
+  void "serve shows images and text inline, only without sniffing"() {
+    when:
+    serveFile(contentType, extension)
+
+    then:
+    response.getHeader('X-Content-Type-Options') == 'nosniff'
+    response.getHeader('Content-Security-Policy') == null
+    response.getHeader('Content-Disposition') == null
+
+    where:
+    contentType  | extension
+    'image/png'  | '.png'
+    'image/jpeg' | '.jpg'
+    'text/vtt'   | '.vtt'
+  }
+
   void "save does not create new file entries"() {
     when:
     request.method = 'POST'

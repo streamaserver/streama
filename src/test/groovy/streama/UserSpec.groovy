@@ -56,4 +56,17 @@ class UserSpec extends Specification {
     user0.validate() == false
     user1.validate() == true
   }
+
+  void "credentials are never taken from data binding"() {
+    when:
+    def user = new User(username: 'bound', password: 'bound', uuid: 'bound', passwordResetToken: 'bound',
+                        passwordResetExpiry: new Date())
+
+    then:
+    user.username == 'bound'
+    user.password == null
+    user.uuid == null
+    user.passwordResetToken == null
+    user.passwordResetExpiry == null
+  }
 }
